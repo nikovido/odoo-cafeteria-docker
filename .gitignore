@@ -1,0 +1,12 @@
+# Variables de entorno reales con credenciales (NUNCA subir a GitHub)
+.env
+
+# Backups locales y archivos temporales de prueba
+backups/
+*.zip
+*.sql
+*.dump
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db

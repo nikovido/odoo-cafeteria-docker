@@ -1,0 +1,61 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: cafeteria_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - odoo_db_data:/var/lib/postgresql/data
+    networks:
+      - odoo_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: ./odoo
+      dockerfile: Dockerfile
+    image: odoo-cafeteria:18.0
+    container_name: cafeteria_web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - HOST=db
+      - PORT=5432
+      - USER=${POSTGRES_USER}
+      - PASSWORD=${POSTGRES_PASSWORD}
+      - ODOO_ADMIN_PASSWD=${ODOO_ADMIN_PASSWD}
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        cp /etc/odoo/odoo.conf /tmp/odoo.conf
+        printf "\nadmin_passwd = %s\n" "$$ODOO_ADMIN_PASSWD" >> /tmp/odoo.conf
+        exec /entrypoint.sh odoo -c /tmp/odoo.conf --db-filter=.*
+    ports:
+      - "${ODOO_PORT:-8069}:8069"
+    volumes:
+      - odoo_web_data:/var/lib/odoo
+      - ./odoo/config/odoo.conf:/etc/odoo/odoo.conf:ro
+      - ./odoo/addons:/mnt/extra-addons:ro
+    networks:
+      - odoo_net
+
+volumes:
+  odoo_db_data:
+    name: cafeteria_odoo_db_data
+  odoo_web_data:
+    name: cafeteria_odoo_web_data
+
+networks:
+  odoo_net:
+    name: cafeteria_odoo_net
+    driver: bridge
