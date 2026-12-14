@@ -24,10 +24,12 @@ odoo-cafeteria-docker/
 └── scripts/
     ├── backup.ps1            # Respaldo en caliente con autodetección de DB (pg_dump + filestore)
     └── restore.ps1           # Recuperación ante desastres con selección automática del último backup
-
+```
 
 
 # Puesta en Marcha Rápida
+
+* Prerrequisitos: Docker Engine / Docker Desktop con Docker Compose v2, Git y PowerShell (en Windows) o Bash (en Linux/macOS).
 
 Clonar el repositorio y configurar variables de entorno:
 
@@ -40,7 +42,6 @@ Construir y levantar el stack:
 PowerShell
 docker compose up -d --build
 
-Acceder y monitorear:
 
 # Aplicación web: http://localhost:8069
 
@@ -48,7 +49,7 @@ Estado de servicios y consumo de memoria: docker compose ps y docker stats
 
 # Estrategia de Backup y Recuperación ante Desastres
 
-Generar respaldo consistente (autodetecta la base de datos de Odoo):
+Generar respaldo consistente (autodetecta la base de datos de Odoo, debe haber creado o restaurado al menos una db):
 
 PowerShell
 .\scripts\backup.ps1
