@@ -55,7 +55,7 @@ cd odoo-cafeteria-docker
 cp .env.example .env
 ```
 Editar `.env` completando valores propios para `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` y `ODOO_ADMIN_PASSWD`.
-
+Es indispensable guardar el archivo .env antes de ejecutar docker compose up por primera vez (ya que PostgreSQL fija POSTGRES_USER y POSTGRES_PASSWORD al inicializar su volumen de datos).
 ### Paso 2 — Construir la imagen y levantar los servicios
 ```powershell
 docker compose up -d --build
